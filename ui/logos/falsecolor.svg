@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FalseColor">
+  <defs>
+    <clipPath id="right"><rect x="32" y="0" width="32" height="64"/></clipPath>
+    <clipPath id="body"><path d="M14 18 V46 A18 7 0 0 0 50 46 V18 A18 7 0 0 0 14 18Z"/></clipPath>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#1B1F3B"/>
+  <g clip-path="url(#right)">
+    <g clip-path="url(#body)">
+      <rect x="14" y="10" width="36" height="24" fill="#F7D154"/>
+      <path d="M14 27 A18 7 0 0 0 50 27 V37 A18 7 0 0 1 14 37Z" fill="#D94B3D"/>
+      <path d="M14 36.5 A18 7 0 0 0 50 36.5 V56 H14Z" fill="#4FA3C7"/>
+    </g>
+    <ellipse cx="32" cy="18" rx="18" ry="7" fill="#F2A541"/>
+  </g>
+  <path d="M32 25 A18 7 0 0 1 14 18 V46 A18 7 0 0 0 32 53 M14 27.5 A18 7 0 0 0 32 34.5 M14 37 A18 7 0 0 0 32 44 M14 18 A18 7 0 0 1 32 11" fill="none" stroke="#F4EBD9" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M32 7 V57" stroke="#F4EBD9" stroke-width="2.8" stroke-linecap="round"/>
+</svg>
