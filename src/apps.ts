@@ -38,7 +38,7 @@ export const APPS: App[] = [
     app: { product: 'StageTwo', file: 'StageTwo' }, cli: 'stagetwo',
   },
   {
-    id: 'falsecolor', name: 'FalseColor', repo: 'QuayCity/falsecolor',
+    id: 'falsecolor', name: 'FalseColor', repo: 'QuayCity/falsecolor', logo: 'falsecolor.svg',
     about: 'A small, safe test database from a production one',
     cli: 'falsecolor',
   },
