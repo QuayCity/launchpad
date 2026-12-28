@@ -11,6 +11,30 @@
 
 Windows and Linux, x64. Everything is installed for you only, so it needs no administrator rights.
 
+### On a Mac
+
+There is no Launchpad for macOS for now, and no desktop version of the other apps either: a Mac blocks
+an app that Apple has not signed. These parts do work on a Mac with Apple silicon. Download them from
+the latest release of the app, and look there for newer versions:
+
+| app | command line | VS Code extension |
+| --- | --- | --- |
+| [LiftOff](https://github.com/QuayCity/liftoff/releases/latest) | `liftoff-macos-arm64` | `liftoff-vscode-darwin-arm64.vsix` |
+| [StageTwo](https://github.com/QuayCity/stagetwo/releases/latest) | `stagetwo-macos-arm64` | none |
+
+For the command line, in the folder with the download:
+
+```
+chmod +x liftoff-macos-arm64
+xattr -d com.apple.quarantine liftoff-macos-arm64
+sudo mkdir -p /usr/local/bin
+sudo mv liftoff-macos-arm64 /usr/local/bin/liftoff
+```
+
+The second line lets the Mac run a program that Apple has not signed; it is not needed (and gives an
+error) when you downloaded the file with `curl` or `gh`. For the extension:
+`code --install-extension liftoff-vscode-darwin-arm64.vsix`.
+
 ## How it works
 
 Launchpad reads the releases of each app from its GitHub repository and installs the files published
