@@ -1,0 +1,44 @@
+{
+  "name": "quaycity-launchpad",
+  "version": "0.1.0",
+  "description": "Install, update and open every QuayCity app from one window",
+  "author": "QuayCity",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.mjs",
+  "homepage": "https://github.com/QuayCity/launchpad",
+  "repository": "github:QuayCity/launchpad",
+  "scripts": {
+    "check": "tsc -p .",
+    "build": "node build.mjs",
+    "start": "npm run build && electron .",
+    "test": "node --test test/*.test.ts",
+    "test:window": "npm run build && node --test test/window.ts",
+    "dist": "npm run build && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "electron": "^45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.55.0",
+    "typescript": "^7.1.2"
+  },
+  "build": {
+    "appId": "io.github.quaycity.launchpad",
+    "productName": "QuayCity Launchpad",
+    "copyright": "MIT licence",
+    "directories": { "output": "release" },
+    "files": ["dist/**", "ui/index.html", "ui/style.css", "ui/logos/**", "package.json"],
+    "win": { "target": "nsis", "icon": "ui/logos/quaycity.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "QuayCity-Launchpad-Setup-${version}.${ext}"
+    },
+    "linux": { "target": "AppImage", "icon": "ui/logos/quaycity.png", "category": "Development" },
+    "appImage": { "artifactName": "QuayCity-Launchpad-${version}-${arch}.${ext}" }
+  }
+}

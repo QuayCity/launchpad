@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "es2024", "lib": ["es2024", "dom", "dom.iterable"], "module": "nodenext", "types": ["node"],
+    "noEmit": true, "strict": true, "noUnusedLocals": true, "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true, "allowImportingTsExtensions": true, "skipLibCheck": true
+  },
+  "include": ["src", "ui", "test"]
+}
