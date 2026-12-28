@@ -1,0 +1,61 @@
+# Run by hand after a release: installs the release before the latest, sets it to update
+# automatically, starts it, and waits until the latest one is there and running.
+name: Self-update
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - shell: pwsh
+        run: |
+          $new, $old = gh release list --limit 2 --json tagName --jq '.[].tagName' | ForEach-Object { $_.TrimStart('v') }
+          gh release download "v$old" --pattern '*.exe' --dir old
+          Start-Process (Get-Item old/*.exe) -ArgumentList '/S' -Wait
+          $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'QuayCity Launchpad.exe').FullName
+          function Get-Installed { (Get-Item $exe -ErrorAction SilentlyContinue).VersionInfo.ProductVersion }
+          "installed: $(Get-Installed), latest: $new"
+          if (-not (Get-Installed).StartsWith($old)) { throw "expected $old" }
+          foreach ($name in 'QuayCity Launchpad', 'quaycity-launchpad') {
+            New-Item -ItemType Directory -Force "$env:APPDATA\$name" | Out-Null
+            '{ "updates": "auto" }' | Set-Content "$env:APPDATA\$name\settings.json"
+          }
+          Start-Process $exe
+          foreach ($i in 1..60) {
+            Start-Sleep 3
+            $now = Get-Installed
+            $running = Get-Process 'QuayCity Launchpad' -ErrorAction SilentlyContinue
+            if ($now -and $now.StartsWith($new) -and $running) { "updated itself to $now, and it is running"; exit 0 }
+          }
+          throw "still $(Get-Installed)"
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          sudo apt-get install -y -q libfuse2t64 xvfb > /dev/null
+          sudo sysctl -q kernel.apparmor_restrict_unprivileged_userns=0
+          mapfile -t tags < <(gh release list --limit 2 --json tagName --jq '.[].tagName')
+          mkdir -p ~/Applications && cd ~/Applications
+          gh release download "${tags[1]}" --pattern '*.AppImage' --output launchpad.AppImage
+          gh release download "${tags[0]}" --pattern '*.AppImage' --dir "$RUNNER_TEMP/new"
+          want=$(sha256sum "$RUNNER_TEMP"/new/*.AppImage | cut -d' ' -f1)
+          chmod +x launchpad.AppImage
+          for name in 'QuayCity Launchpad' quaycity-launchpad; do mkdir -p ~/.config/"$name"; echo '{ "updates": "auto" }' > ~/.config/"$name"/settings.json; done
+          echo "from ${tags[1]} to ${tags[0]}"
+          xvfb-run -a ./launchpad.AppImage > "$RUNNER_TEMP/log" 2>&1 &
+          for i in $(seq 60); do
+            sleep 3
+            f=$(ls ./*.AppImage | head -1)
+            if [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$want" ]; then echo "updated itself to ${tags[0]}"; exit 0; fi
+          done
+          tail -20 "$RUNNER_TEMP/log"; ls -l; exit 1
