@@ -5,6 +5,9 @@ import { openApp, thisComputer } from './computer.ts'
 import { Launchpad, type Mode } from './launchpad.ts'
 
 const EVERY = 6 * 60 * 60 * 1000
+// The name in Windows' list of what it starts; the setup (installer.nsh) uses the same one.
+// Run from the source there is no such setting, except in the tests, under a name of their own.
+const STARTUP = process.platform !== 'win32' ? undefined : app.isPackaged ? 'QuayCity Launchpad' : process.env.LAUNCHPAD_STARTUP
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else void app.whenReady().then(start)
@@ -55,6 +58,12 @@ function start(): void {
   ipcMain.handle('state', () => pad.state())
   ipcMain.handle('check', () => pad.check())
   ipcMain.handle('mode', (_e, mode: Mode) => pad.setMode(mode))
+  // Windows keeps this one, not the settings file: Task Manager can change it too.
+  ipcMain.handle('startup', (_e, on?: boolean) => {
+    if (!STARTUP) return undefined
+    if (typeof on === 'boolean') app.setLoginItemSettings({ openAtLogin: on, name: STARTUP })
+    return app.getLoginItemSettings().executableWillLaunchAtLogin
+  })
   ipcMain.handle('install', (_e, id: string, kind: PartKind) => pad.install(id, kind))
   ipcMain.handle('open', (_e, id: string) => {
     const program = pad.file(id)

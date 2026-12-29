@@ -2,6 +2,10 @@
 
 Every release has a section here, `## <version>`; it becomes the release notes.
 
+## 0.1.2
+
+- Launchpad can start with Windows: choose it on the last page of the setup, or in the window. It is off unless you turn it on
+
 ## 0.1.1
 
 - FalseColor has its logo in the list

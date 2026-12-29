@@ -1,6 +1,7 @@
 // The real window, against a stand-in for GitHub: nothing is installed. The computer is the real one,
 // so what it has installed can differ; the tests look at what is the same everywhere.
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import * as fs from 'node:fs'
 import http from 'node:http'
 import { createRequire } from 'node:module'
@@ -11,6 +12,11 @@ import { after, before, test } from 'node:test'
 import { _electron, type ElectronApplication, type Page } from 'playwright-core'
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'lp-window-'))
+// A name of its own in the list of what Windows starts, removed again afterwards.
+const startup = `QuayCity Launchpad test ${process.pid}`
+const RUN = String.raw`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`
+const APPROVED = String.raw`HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run`
+const reg = (...args: string[]) => spawnSync('reg.exe', args, { encoding: 'utf8' })
 let app: ElectronApplication
 let page: Page
 const server = http.createServer((req, res) => {
@@ -23,7 +29,7 @@ before(async () => {
   await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok))
   app = await _electron.launch({
     executablePath: createRequire(import.meta.url)('electron') as string, args: [path.join(import.meta.dirname, '..'), ...(process.env.CI ? ['--no-sandbox'] : [])],
-    env: { ...process.env, LAUNCHPAD_API: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, LAUNCHPAD_FOLDER: folder } as Record<string, string>,
+    env: { ...process.env, LAUNCHPAD_API: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, LAUNCHPAD_FOLDER: folder, LAUNCHPAD_STARTUP: startup } as Record<string, string>,
   })
   page = await app.firstWindow()
   page.setDefaultTimeout(15_000)
@@ -32,6 +38,7 @@ before(async () => {
 after(async () => {
   await app?.close()
   server.close()
+  if (process.platform === 'win32') for (const key of [RUN, APPROVED]) reg('delete', key, '/v', startup, '/f')
   fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5 })
 })
 
@@ -54,4 +61,26 @@ test('the choice for updates is saved', async () => {
   await page.getByLabel('Updates').selectOption('off')
   await page.waitForFunction(() => (document.querySelector('select') as HTMLSelectElement).value === 'off')
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(folder, 'settings.json'), 'utf8')), { updates: 'off' })
+})
+
+test('starting with Windows is off until it is chosen, and follows what Windows has', async () => {
+  const box = page.getByLabel('Start with Windows')
+  if (process.platform !== 'win32') return void assert.equal(await box.count(), 0)
+  const listed = () => reg('query', RUN, '/v', startup).stdout.trim()
+  const set = async (on: boolean) => {
+    await box.click()
+    await page.waitForFunction((want) => (document.querySelector('input[type=checkbox]') as HTMLInputElement).checked === want, on)
+  }
+  assert.equal(await box.isChecked(), false)
+  assert.equal(listed(), '')
+  await set(true)
+  assert.match(listed(), /electron\.exe/)
+  // What Task Manager writes when someone turns it off there.
+  reg('add', APPROVED, '/v', startup, '/t', 'REG_BINARY', '/d', '030000000000000000000000', '/f')
+  await page.reload()
+  await box.waitFor()
+  assert.equal(await box.isChecked(), false)
+  await set(true)
+  await set(false)
+  assert.equal(listed(), '')
 })

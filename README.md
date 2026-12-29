@@ -8,6 +8,7 @@
 - **Every part.** The desktop app, the command line and the VS Code extension, each with its own button.
 - **Release notes.** Choose an app and they are there, for every version. The versions newer than yours are marked.
 - **Your choice of updates.** Tell me about updates (the default), update automatically, or check only when I ask.
+- **Start with Windows.** Off unless you turn it on, in the setup or in the window.
 
 Windows and Linux, x64. Everything is installed for you only, so it needs no administrator rights.
 

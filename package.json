@@ -1,6 +1,6 @@
 {
   "name": "quaycity-launchpad",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Install, update and open every QuayCity app from one window",
   "author": "QuayCity",
   "license": "MIT",
@@ -40,6 +40,7 @@
     "files": ["dist/**", "ui/index.html", "ui/style.css", "ui/logos/**", "package.json"],
     "win": { "target": "nsis", "icon": "ui/logos/quaycity.png" },
     "nsis": {
+      "include": "installer.nsh",
       "oneClick": false,
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,

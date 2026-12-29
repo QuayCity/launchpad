@@ -8,6 +8,7 @@ const pad = (window as unknown as { pad: Bridge }).pad
 const root = document.getElementById('root')!
 let state: State
 let chosen = ''
+let startup: boolean | undefined
 
 type Props = Record<string, string | boolean | (() => void) | undefined>
 function h(tag: string, props: Props = {}, ...children: (Node | string | false | undefined)[]): HTMLElement {
@@ -36,6 +37,7 @@ function draw(): void {
       all.length > 0 && h('button', { class: 'primary', 'data-key': 'all', click: () => { for (const [a, p] of all) void pad.install(a.id, p.kind) } }, all.length === 1 ? 'Install 1 update' : `Install ${all.length} updates`),
       h('button', { 'data-key': 'check', disabled: state.checking, click: () => void pad.check() }, state.checking ? 'Checking…' : 'Check now'),
       modes(),
+      startup !== undefined && startWithWindows(),
     ),
     h('nav', { 'aria-label': 'Apps' }, ...state.apps.map((a) => {
       const [text, update] = summary(a)
@@ -53,6 +55,12 @@ function modes(): HTMLElement {
   const select = h('select', { 'aria-label': 'Updates', 'data-key': 'mode' }, ...MODES.map(([m, text]) => h('option', { value: m, selected: m === state.mode }, text))) as HTMLSelectElement
   select.addEventListener('change', () => void pad.setMode(select.value))
   return select
+}
+
+function startWithWindows(): HTMLElement {
+  const box = h('input', { type: 'checkbox', 'data-key': 'startup', checked: startup }) as HTMLInputElement
+  box.addEventListener('change', () => void pad.startup(box.checked).then((on) => { startup = on; draw() }))
+  return h('label', {}, box, 'Start with Windows')
 }
 
 function logo(a: AppState, big = ''): HTMLElement {
@@ -139,4 +147,4 @@ function inline(text: string): (Node | string)[] {
 }
 
 pad.onState((s) => { state = s; draw() })
-void pad.state().then((s) => { state = s; draw() })
+void Promise.all([pad.state(), pad.startup()]).then(([s, on]) => { state = s; startup = on; draw() })
